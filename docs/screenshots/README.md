@@ -1,5 +1,54 @@
 # Обновлённый интерфейс лаборатории
 
+## Практические опыты на стенде
+
+Сравнение с состоянием стенда на коммите `90ee525`. В старой версии были графики и таблицы. Теперь каждый из пяти сценариев можно пройти пошагово. Графики доступны в раскрываемом разделе под установкой. Снимки результатов сделаны в Chromium с воспроизводимой случайной выборкой.
+
+| Опыт и маршрут | Состояние | Десктоп, 1440 × 1000 | Телефон, 390 × 844 |
+| --- | --- | --- | --- |
+| BB84 · `/network.html#bb84` | Сверка базисов и доля ошибок после ручного перехвата | [До](network-labs/bb84-desktop-before.png) · [После](network-labs/bb84-desktop.png) | [До](network-labs/bb84-mobile-before.png) · [После](network-labs/bb84-mobile.png) |
+| CHSH · `/network.html#chsh` | Сравнение двух стратегий на 129 раундах | [До](network-labs/chsh-desktop-before.png) · [После](network-labs/chsh-desktop.png) | [До](network-labs/chsh-mobile-before.png) · [После](network-labs/chsh-mobile.png) |
+| Квантовая память · `/network.html#memory` | Интерференция до хранения и после выдержки 5 мс | [До](network-labs/memory-desktop-before.png) · [После](network-labs/memory-desktop.png) | [До](network-labs/memory-mobile-before.png) · [После](network-labs/memory-mobile.png) |
+| Коррекция ошибок · `/network.html#correction` | Синдром, исправление и сравнение 512 испытаний | [До](network-labs/correction-desktop-before.png) · [После](network-labs/correction-desktop.png) | [До](network-labs/correction-mobile-before.png) · [После](network-labs/correction-mobile.png) |
+| Remote CNOT · `/network.html#gate` | Доставка двух битов и сравнение с классической командой | [До](network-labs/gate-desktop-before.png) · [После](network-labs/gate-desktop.png) | [До](network-labs/gate-mobile-before.png) · [После](network-labs/gate-mobile.png) |
+
+## Актуальные маршруты лаборатории
+
+Главная и четыре основных эксперимента используют общую навигацию.
+Стенд квантовой сети открывается с главной и из раздела повторителей.
+Снимки показывают исходное состояние каждого экрана, скруглённый стык линий у панели действий и ссылки внизу страницы.
+
+| Экран и маршрут | Десктоп, 1440 × 1000 | Телефон, 390 × 844 |
+| --- | --- | --- |
+| Главная · `/` | [До](current-nav/home-desktop-before.png) · [После](current-nav/home-desktop-after.png) | [До](current-nav/home-mobile-before.png) · [После](current-nav/home-mobile-after.png) |
+| Передача состояния · `/quantum-state-transfer.html?stage=3` | [До](current-nav/transfer-desktop-before.png) · [После](current-nav/transfer-desktop-after.png) | [До](current-nav/transfer-mobile-before.png) · [После](current-nav/transfer-mobile-after.png) |
+| Повторители · `/quantum-repeaters.html` | [До](current-nav/repeaters-desktop-before.png) · [После](current-nav/repeaters-desktop-after.png) | [До](current-nav/repeaters-mobile-before.png) · [После](current-nav/repeaters-mobile-after.png) |
+| Телепортация изображения · `/cv-teleportation.html` | [До](current-nav/image-desktop-before.png) · [После](current-nav/image-desktop-after.png) | [До](current-nav/image-mobile-before.png) · [После](current-nav/image-mobile-after.png) |
+| Томография · `/tomography.html` | [До](current-nav/tomography-desktop-before.png) · [После](current-nav/tomography-desktop-after.png) | [До](current-nav/tomography-mobile-before.png) · [После](current-nav/tomography-mobile-after.png) |
+| Стенд квантовой сети · `/network.html` | [До](current-nav/network-desktop-before.png) · [После](current-nav/network-desktop-after.png) | [До](current-nav/network-mobile-before.png) · [После](current-nav/network-mobile-after.png) |
+
+[Скруглённый стык у панели повторителей крупным планом](current-nav/repeaters-rounded-corner.png).
+
+Ниже сохранены снимки предыдущих версий. Упоминания симулятора Блоха и режима SVG
+относятся к историческим снимкам.
+
+## Стыки линий, шаги протокола и меню
+
+Сравнение с `main` на коммите `5cae314`. Вертикальная линия колонки
+стыкуется с верхним разделителем, линии шагов проходят через центры
+маркеров, галочки выровнены в кружках. Для экранов с выпадающими списками
+исходный снимок показывает закрытое поле, итоговый — раскрытое меню Chromium.
+
+| Экран и маршрут | Состояние | Десктоп, 1440 × 1000 | Телефон, 390 × 844 |
+| --- | --- | --- | --- |
+| Главная · `/` | Первые два шага пройдены, активна отправка | [До](lab-polish/home-desktop-before.png) · [После](lab-polish/home-desktop-after.png) | [До](lab-polish/home-mobile-before.png) · [После](lab-polish/home-mobile-after.png) |
+| Повторители · `/quantum-repeaters.html` | Первый уровень, меню выбора уровня | [До](lab-polish/repeaters-desktop-before.png) · [После](lab-polish/repeaters-desktop-after.png) | [До](lab-polish/repeaters-mobile-before.png) · [После](lab-polish/repeaters-mobile-after.png) |
+| Передача состояния · `/quantum-state-transfer.html?stage=3` | Меню выбора сценария | [До](lab-polish/transfer-desktop-before.png) · [После](lab-polish/transfer-desktop-after.png) | [До](lab-polish/transfer-mobile-before.png) · [После](lab-polish/transfer-mobile-after.png) |
+| Томография · `/tomography.html` | Меню выбора картинки | [До](lab-polish/tomography-desktop-before.png) · [После](lab-polish/tomography-desktop-after.png) | [До](lab-polish/tomography-mobile-before.png) · [После](lab-polish/tomography-mobile-after.png) |
+| Симулятор Блоха · `/bloch-simulator.html` | Меню скорости воспроизведения | [До](lab-polish/bloch-desktop-before.png) · [После](lab-polish/bloch-desktop-after.png) | [До](lab-polish/bloch-mobile-before.png) · [После](lab-polish/bloch-mobile-after.png) |
+| Телепортация изображения · `/cv-teleportation.html` | Стык линии колонки с разделителем | [До](lab-polish/image-desktop-before.png) · [После](lab-polish/image-desktop-after.png) | [До](lab-polish/image-mobile-before.png) · [После](lab-polish/image-mobile-after.png) |
+| Стенд квантовой сети · `/network.html` | Стык линии колонки с разделителем | [До](lab-polish/network-desktop-before.png) · [После](lab-polish/network-desktop-after.png) | [До](lab-polish/network-mobile-before.png) · [После](lab-polish/network-mobile-after.png) |
+
 ## Единый дизайн лаборатории
 
 Сравнение с `test/changelog-monochrome` на коммите `ce6f4e7`. Референс
@@ -112,8 +161,7 @@
 3D-установке. На страницах экспериментов используются та же шапка, рамка установки,
 панель действий и выделение главной кнопки. Текущая версия использует локальный Inter, нейтральный
 графит и акцент индиго. Для сравнения сохранился [предыдущий вариант главной
-с зелёным оттенком](design-test-home-sage.png). Прежний симулятор открывается по
-`/bloch-simulator.html`. В этой ветке его оформление тоже использует тёмную палитру.
+с зелёным оттенком](design-test-home-sage.png). На момент съёмки прежний симулятор открывался по `/bloch-simulator.html` и использовал ту же тёмную палитру.
 
 | Экран и состояние | До изменений | Новый экран, 1440 px | Новый экран, 390 px |
 | --- | --- | --- | --- |

@@ -64,61 +64,110 @@
   color: var(--lab-ink);
 }
 
-.lab-shell {
-  --lab-gutter: 48px;
-  max-width: var(--lab-width);
-  margin-inline: auto;
-  padding-inline: var(--lab-gutter);
-}
-
-.lab-shell :focus-visible {
-  outline: 2px solid var(--lab-focus);
-  outline-offset: 5px;
-}
-
-.lab-shell :is(button, select, summary) { touch-action: manipulation; }
-.lab-shell a { text-underline-offset: .2em; }
-.lab-shell :is(h1, h2) { text-wrap: balance; }
-.lab-shell p { text-wrap: pretty; }
-.lab-shell :is(output, .result-strip, #metrics, #cvMetrics) { font-variant-numeric: tabular-nums; }
-
-.lab-shell :is(.lab-primary, .lab-control, .lab-modebar button) {
-  min-height: 44px;
-  padding: 8px 14px;
+.qst select {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-block-size: 44px;
+  padding: 9px 12px;
   border: 1px solid var(--lab-control-border);
-  border-radius: var(--lab-pill);
+  border-radius: 4px;
   color: var(--lab-ink);
   background: var(--lab-raised);
-  font: 500 .8125rem/1.45 var(--lab-font);
+  font: 400 .875rem/1.5 var(--lab-font);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.lab-shell :is(.lab-primary, .lab-modebar button[aria-pressed='true']) {
-  border-color: var(--lab-action-border);
-  background: transparent;
+.qst select:active:not(:disabled) { background: var(--lab-hover); }
+
+.qst select:disabled {
+  color: var(--lab-muted);
+  cursor: default;
 }
 
-.lab-modebar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-block: 12px;
+@supports (appearance: base-select) {
+  .qst select:not([multiple], [size]),
+  .qst select:not([multiple], [size])::picker(select) {
+    appearance: base-select;
+  }
+  .qst select:not([multiple], [size]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .qst select::picker(select) {
+    inline-size: anchor-size(width);
+    max-inline-size: calc(100dvw - 16px);
+    max-block-size: min(24rem, 50dvh);
+    margin-block: 4px;
+    padding: 4px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--lab-control-border);
+    border-radius: 8px;
+    color: var(--lab-ink);
+    background: var(--lab-raised);
+    font: inherit;
+  }
+
+  .qst select::picker-icon {
+    content: '';
+    flex: none;
+    inline-size: .5em;
+    block-size: .5em;
+    margin-inline-start: auto;
+    margin-block-start: -.25em;
+    border: solid var(--lab-muted);
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+
+  .qst select:open::picker-icon {
+    margin-block-start: .25em;
+    transform: rotate(225deg);
+  }
+  .qst select:open { border-color: var(--lab-accent); }
+
+  .qst select option {
+    min-block-size: 44px;
+    padding: 8px;
+    gap: 8px;
+    border-radius: 4px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .qst select option:checked { background: var(--lab-selection); }
+  .qst select option:disabled { color: var(--lab-muted); }
+  .qst select option:focus-visible {
+    outline: 2px solid var(--lab-focus);
+    outline-offset: -2px;
+  }
+  .qst select option::checkmark {
+    order: 1;
+    margin-inline-start: auto;
+  }
 }
 
 @media (hover: hover) {
   .qst-header a:hover { color: var(--lab-ink); text-decoration: underline; }
-  .lab-shell :is(.lab-primary, .lab-control, .lab-modebar button):hover:not(:disabled) {
-    background: var(--lab-hover);
+  .qst select:hover:not(:disabled) { border-color: var(--lab-accent); }
+}
+
+@media (forced-colors: active) {
+  .qst select:not([multiple], [size]),
+  .qst select:not([multiple], [size])::picker(select) {
+    appearance: auto;
   }
+  .qst select:not([multiple], [size]) { display: inline-block; }
 }
 
 @media (max-width: 1050px) {
-  .lab-shell { --lab-gutter: 28px; }
   .qst-header .qst-experiment-nav { column-gap: 12px; }
 }
 
 @media (max-width: 840px) {
-  .lab-shell { --lab-gutter: max(18px, env(safe-area-inset-left), env(safe-area-inset-right)); }
   .qst-header.lab-header { display: grid; gap: 0; padding-block-start: 6px; }
   .qst-header .qst-experiment-nav {
     display: grid;
@@ -129,5 +178,5 @@
 }
 
 @media (max-width: 600px) {
-  .lab-shell :is(select, input[type='number'], input[type='file']) { font-size: 1rem; }
+  .qst select { font-size: 1rem; }
 }
