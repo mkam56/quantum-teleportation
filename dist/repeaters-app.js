@@ -25,7 +25,7 @@ export function mountRepeaters(host, {syncUrl = false, random = Math.random, sce
   let pendingEvents = [], journal = [], errorText = '', fallback = '';
   host.innerHTML = `<div class="qst rpt">
     <a class="qst-skip" href="#repeaters-action-${id}">Перейти к действию эксперимента</a>
-    ${experimentHeader('quantum-repeaters.html', `repeaters-materials-${id}`)}
+    ${experimentHeader('quantum-repeaters.html')}
     <section class="qst-scenario-head">
       <div class="qst-heading"><h1 data-title></h1><p data-task></p>
         <ul class="rpt-goal" aria-label="Требования уровня"><li>Точность <strong data-target-fidelity></strong></li><li>Скорость <strong data-target-rate></strong></li><li>Выборка <strong data-target-pairs></strong></li></ul>
@@ -73,7 +73,7 @@ export function mountRepeaters(host, {syncUrl = false, random = Math.random, sce
         <p data-statistics></p><div class="rpt-tables" data-link-table role="region" tabindex="0" aria-label="Прокручиваемая таблица сегментов"></div><div class="rpt-tables" data-memory-table role="region" tabindex="0" aria-label="Прокручиваемая таблица памяти"></div>
         <h3>Последние события</h3><ol class="rpt-log" data-log tabindex="0" aria-label="Журнал событий"></ol>
       </div></details>
-      <details id="repeaters-materials-${id}" class="qst-disclosure qst-education"><summary><span>Разобраться в задаче<small>Подсказки и значение показателей</small></span><span aria-hidden="true">+</span></summary><div class="qst-panel-body"><ol data-hints></ol>${content.metrics.map(blockMarkup).join('')}</div></details>
+      <details class="qst-disclosure qst-education"><summary><span>Разобраться в задаче<small>Подсказки и значение показателей</small></span><span aria-hidden="true">+</span></summary><div class="qst-panel-body"><ol data-hints></ol>${content.metrics.map(blockMarkup).join('')}</div></details>
       <details class="qst-disclosure qst-education"><summary><span>${content.technologicalLimits.title}<small>Потери, память и вероятностные операции</small></span><span aria-hidden="true">+</span></summary><div class="qst-panel-body">${content.technologicalLimits.blocks.map(blockMarkup).join('')}</div></details>
       <details class="qst-disclosure qst-education"><summary><span>${content.modelAssumptions.title}<small>Что именно рассчитывает этот эксперимент</small></span><span aria-hidden="true">+</span></summary><div class="qst-panel-body">${content.modelAssumptions.blocks.map(blockMarkup).join('')}</div></details>
     </div>
