@@ -1,4 +1,4 @@
-import {experimentHeader, experimentPages, percent} from './experiment-shell.js';
+import {experimentHeader, wireExperimentHeader, percent} from './experiment-shell.js';
 import {StateTransferExperiment} from './state-transfer-experiment.js';
 import {stateTransferContent} from './state-transfer-content.js';
 import {protocolMetrics} from './state-transfer-physics.js';
@@ -9,28 +9,7 @@ const events = new AbortController();
 const listen = (node, event, handler) => node.addEventListener(event, handler, {signal: events.signal});
 
 get('top').innerHTML = experimentHeader();
-
-const summaries = {
-  'quantum-state-transfer.html': 'Измерьте кубит и восстановите состояние у Боба.',
-  'quantum-repeaters.html': 'Проложите маршрут и испытайте сеть в рамках бюджета.',
-  'cv-teleportation.html': 'Передайте рисунок и проверьте влияние шума.',
-  'tomography.html': 'Восстановите изображение по сериям измерений.'
-};
-for (const [href, label] of experimentPages) {
-  const item = document.createElement('li');
-  const link = document.createElement('a');
-  const title = document.createElement('strong');
-  const description = document.createElement('em');
-  const arrow = document.createElement('i');
-  link.href = href;
-  title.textContent = label;
-  description.textContent = summaries[href];
-  arrow.className = 'arrow';
-  arrow.setAttribute('aria-hidden', 'true');
-  link.append(title, description, arrow);
-  item.append(link);
-  get('directory').append(item);
-}
+wireExperimentHeader(document);
 
 const chapter = stateTransferContent.stages.find(stage => stage.id === 3);
 get('assumption').textContent = stateTransferContent.references.find(item => item.id === 'no-signalling').text;
@@ -93,7 +72,7 @@ listen(viewHost, 'keydown', event => {
 
 function mountScene() {
   try {
-    scene = createStateTransferScene(sceneHost);
+    scene = createStateTransferScene(sceneHost, {homePresentation: true});
     sceneHost.querySelector('canvas').setAttribute('aria-label', 'Установка из модулей Алисы, Боба, источника пар и измерительных устройств.');
     setView(viewId, true);
   } catch {
@@ -103,6 +82,25 @@ function mountScene() {
 }
 
 let next = 0;
+function describeScene(trial) {
+  switch (trial?.phase) {
+    case 'prepared': return 'Источник подготовил запутанную пару.';
+    case 'measured': return 'Измерение Белла дало исход Алисы.';
+    case 'transmitted': return trial.messageReceived
+      ? `Боб получил биты ${trial.outcome.toString(2).padStart(2, '0')} по классическому каналу.`
+      : 'Боб не получил сообщение.';
+    case 'corrected': {
+      if (!trial.messageReceived) return 'У Боба нет битов для выбора коррекции.';
+      const operations = [[1, 'X'], [2, 'Z']].filter(([bit]) => trial.result.correction & bit).map(([, gate]) => gate);
+      return operations.length ? `Операции Боба — ${operations.join(' и ')}.` : 'Исход 00. Боб оставил кубит без коррекции.';
+    }
+    case 'verified': return trial.result.verificationPassed
+      ? 'Состояние кубита Боба совпало с исходным.'
+      : 'Проверка совпадения состояний не пройдена.';
+    default: return 'Подготовьте систему, чтобы создать запутанную пару.';
+  }
+}
+
 function render(snapshot) {
   const { trial, config } = snapshot;
   next = protocol.findIndex(step => step.phase === trial?.phase) + 1;
@@ -122,6 +120,7 @@ function render(snapshot) {
   get('message').textContent = trial?.messageReceived ? 'Доставлено' : trial?.outcome != null ? 'Не отправлено' : 'Ожидание';
   get('registration').textContent = percent(trial?.result?.successProbability ?? protocolMetrics(config.hardware).successProbability);
   get('fidelity').textContent = percent(trial?.result?.fidelity);
+  get('scene-status').textContent = describeScene(trial);
   const observed = next === 2 ? 'outcome' : next === 3 ? 'message' : finished ? 'fidelity' : null;
   for (const id of ['outcome', 'message', 'fidelity']) get(id).parentElement.dataset.emphasis = String(id === observed);
   scene?.update(snapshot);

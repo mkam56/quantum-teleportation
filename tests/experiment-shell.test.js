@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
-import {experimentPages, experimentHeader} from '../dist/experiment-shell.js';
+import {experimentPages, networkExperiments, experimentHeader} from '../dist/experiment-shell.js';
 
 test('shared navigation registers existing laboratory routes in one stable order', () => {
   assert.deepEqual(experimentPages, [
@@ -15,13 +15,18 @@ test('shared navigation registers existing laboratory routes in one stable order
 });
 
 test('every laboratory receives the same header with exactly one active item', () => {
-  for (const [current, title] of experimentPages) {
+  const networkPages = networkExperiments.map(([id, title]) => [`network.html#${id}`, title]);
+  const pages = [...experimentPages, ...networkPages];
+  assert.equal(new Set(networkPages.map(([href]) => href)).size, 7);
+  for (const [current, title] of pages) {
     const header = experimentHeader(current);
     assert.equal((header.match(/aria-current="page"/g) ?? []).length, 1);
-    assert.ok(header.includes(`<span aria-current="page">${title}</span>`));
-    const positions = experimentPages.map(([, label]) => header.indexOf(label));
+    assert.ok(header.includes(`<a href="${current}" aria-current="page">${title}</a>`));
+    const positions = pages.map(([href]) => header.indexOf(`href="${href}"`));
+    assert.ok(positions.every(position => position >= 0));
     assert.deepEqual([...positions].sort((a, b) => a - b), positions);
-    assert.ok(header.includes('aria-label="Эксперименты"'));
+    assert.ok(header.includes('aria-label="Навигация лаборатории"'));
     assert.match(header, /<a href="\.\/" class="qst-brand">/);
   }
+  assert.match(experimentHeader(), /class="qst-brand" aria-current="page"/);
 });

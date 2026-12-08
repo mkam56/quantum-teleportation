@@ -88,9 +88,7 @@ try {
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(base+'/network.html');
     for (const [id, exercise] of Object.entries(cases)) {
-      const tab = page.locator(`#experiments [data-id="${id}"]`);
-      if (device === 'mobile') await tab.tap();
-      else await tab.press('Enter');
+      await page.locator('#experiments').selectOption(id);
       const press = async action => {
         const target = page.locator('#practice-' + action);
         if (device === 'mobile') await target.tap();

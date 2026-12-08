@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
+import {experimentPages, networkExperiments} from '../dist/experiment-shell.js';
 
 const require = createRequire(resolve(process.env.QUANTUM_BROWSER_TOOLS ?? '.', 'package.json'));
 const {chromium} = require('playwright');
@@ -14,19 +15,27 @@ const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 const capture = process.argv.includes('--screenshots');
 const expected = ['Передача состояния', 'Квантовые повторители', 'Телепортация изображения', 'Квантовая томография'];
+const network = networkExperiments.map(([id, title]) => [`network.html#${id}`, title]);
+const menu = page.locator('.lab-experiment-menu > summary');
+const catalog = page.locator('.lab-experiment-panel');
+
+async function navigateTo(href) {
+  await menu.click();
+  await catalog.locator(`a[href="${href}"]`).click();
+}
 
 async function checkHeader(current) {
-  assert.deepEqual(await page.locator('.qst-experiment-nav > *').allTextContents(), expected);
-  assert.equal(await page.locator('.qst-experiment-nav [aria-current=page]').count(), 1);
-  assert.equal(await page.locator('.qst-experiment-nav [aria-current=page]').textContent(), current);
+  assert.deepEqual(await catalog.locator('a').allTextContents(), [...expected, ...network.map(([, title]) => title)]);
+  assert.equal(await catalog.locator('[aria-current=page]').count(), 1);
+  assert.equal(await catalog.locator('[aria-current=page]').textContent(), current);
   assert.equal(await page.locator('.qst-header .qst-brand[href="./"]').count(), 1);
-  for (const href of await page.locator('.qst-experiment-nav a').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')))) {
+  for (const [href] of [...experimentPages, ...network]) {
     assert.equal((await context.request.get(`${base}/${href}`)).status(), 200);
   }
 }
 async function assertLayout() {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-  const items = await page.locator('.qst-experiment-nav > *').evaluateAll(nodes => nodes.map(node => {
+  const items = await page.locator('.lab-nav .lab-nav-action').evaluateAll(nodes => nodes.map(node => {
     const r = node.getBoundingClientRect(); return {x: r.x, right: r.right, height: r.height};
   }));
   const width = await page.evaluate(() => innerWidth);
@@ -101,12 +110,32 @@ try {
   assert.equal(await page.locator('[data-action=primary]').textContent(), 'Выбрать трассу →');
   console.log('PASS shared order and active states, 320–1920px, axe, four levels, progress and switching during continuous work');
 
-  await page.locator('.qst-experiment-nav a[href="quantum-state-transfer.html"]').click(); await page.waitForSelector('[data-scenario]');
-  await page.locator('.qst-experiment-nav a[href="quantum-repeaters.html"]').click(); await page.waitForSelector('[data-level-select]');
-  await page.getByRole('link', {name: 'Стенд квантовой сети', exact: true}).click();
+  await navigateTo('quantum-state-transfer.html'); await page.waitForSelector('[data-scenario]');
+  await navigateTo('quantum-repeaters.html'); await page.waitForSelector('[data-level-select]');
+  await navigateTo('network.html#tomography');
   await page.locator('#plot').waitFor();
-  assert.deepEqual(await page.locator('nav[aria-label="Эксперименты"] a').allTextContents(), expected);
-  await page.getByRole('link', {name: 'К квантовым повторителям', exact: true}).click();
+  await checkHeader('Томография');
+  await navigateTo('network.html#bb84');
+  await page.locator('#practice-next').waitFor();
+  assert.equal(await page.locator('#experiments').inputValue(), 'bb84');
+  await checkHeader('Криптография BB84');
+  await page.getByRole('button', {name: 'Материалы'}).click();
+  assert.ok(await page.locator('#lab-materials').evaluate(details =>
+    details.open && details.querySelector('summary') === document.activeElement));
+  assert.equal(new URL(page.url()).hash, '#bb84');
+  await page.goBack();
+  await page.waitForFunction(() => document.querySelector('#experiments').value === 'tomography');
+  await page.setViewportSize({width: 320, height: 844});
+  await page.evaluate(() => scrollTo(0, 0));
+  await menu.press('Enter');
+  assert.ok(await catalog.isVisible());
+  assert.ok(await catalog.evaluate(panel => panel.getBoundingClientRect().right <= innerWidth && panel.getBoundingClientRect().left >= 0));
+  await axe();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Escape');
+  assert.equal(await catalog.isVisible(), false);
+  assert.ok(await menu.evaluate(summary => summary === document.activeElement));
+  await navigateTo('quantum-repeaters.html');
   await page.locator('[data-level-select]').waitFor();
   for (const route of ['bloch-simulator.html', 'teleportation.html']) {
     assert.equal((await context.request.get(`${base}/${route}`)).status(), 404);

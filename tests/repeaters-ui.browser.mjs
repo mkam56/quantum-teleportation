@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {mkdir} from 'node:fs/promises';
+import {experimentPages, networkExperiments} from '../dist/experiment-shell.js';
 
 const require = createRequire(resolve(process.env.QUANTUM_BROWSER_TOOLS ?? '.', 'package.json'));
 const {chromium} = require('playwright');
@@ -257,9 +258,10 @@ try {
     ['/quantum-state-transfer.html', '[data-scene] canvas', 'repeaters-navigation-transfer']
   ]) {
     await page.goto(base + path); await page.waitForSelector(selector);
-    assert.equal(await page.locator('nav[aria-label="Эксперименты"] > *').count(), 4);
+    assert.equal(await page.locator('.lab-experiment-panel a').count(), experimentPages.length + networkExperiments.length);
     await screenshot(name);
-    await page.locator('.qst-experiment-nav a[href="quantum-repeaters.html"]').click(); await page.waitForSelector('[data-scene] canvas');
+    await page.locator('.lab-experiment-menu > summary').click();
+    await page.locator('.lab-experiment-panel a[href="quantum-repeaters.html"]').click(); await page.waitForSelector('[data-scene] canvas');
   }
   assert.deepEqual(errors, []); assert.deepEqual(responses, []);
   console.log('PASS WebGL fallback, all three pages, local HTTP resources, no page errors');

@@ -1,5 +1,33 @@
 # Обновлённый интерфейс лаборатории
 
+## Единая навигация и передача битов
+
+«Все эксперименты» собирает четыре страницы лаборатории и семь сценариев сетевого
+стенда в общей шапке. «Материалы» открывает пояснения текущего опыта.
+
+[Исходная шапка на телефоне](consolidated-nav/home-mobile-before.png) ·
+[Каталог на десктопе](consolidated-nav/catalog-desktop.png) ·
+[Каталог на телефоне](consolidated-nav/catalog-mobile.png) ·
+[Материалы опыта BB84](consolidated-nav/materials-mobile.png)
+
+| Экран, начальное состояние | Десктоп, 1440 × 1120 | Телефон, 390 × 844 |
+| --- | --- | --- |
+| Главная · `/` | [Десктоп](consolidated-nav/home-desktop.png) | [Телефон](consolidated-nav/home-mobile.png) |
+| Передача состояния · `/quantum-state-transfer.html?stage=3` | [Десктоп](consolidated-nav/transfer-desktop.png) | [Телефон](consolidated-nav/transfer-mobile.png) |
+| Повторители · `/quantum-repeaters.html` | [Десктоп](consolidated-nav/repeaters-desktop.png) | [Телефон](consolidated-nav/repeaters-mobile.png) |
+| Телепортация изображения · `/cv-teleportation.html` | [Десктоп](consolidated-nav/image-desktop.png) | [Телефон](consolidated-nav/image-mobile.png) |
+| Томография · `/tomography.html` | [Десктоп](consolidated-nav/tomography-desktop.png) | [Телефон](consolidated-nav/tomography-mobile.png) |
+| Сетевой стенд · `/network.html#tomography` | [Десктоп](consolidated-nav/network-desktop.png) | [Телефон](consolidated-nav/network-mobile.png) |
+
+На главной яркость движется вдоль существующего пунктира. Под сценой
+показаны полученные Бобом биты. Кадры сняты при ширине окна 1440 px на одних
+и тех же данных.
+
+[До, 280 мс](consolidated-nav/transmission-before-early.png) ·
+[После, 280 мс](consolidated-nav/transmission-after-early.png) ·
+[После, 700 мс](consolidated-nav/transmission-after-late.png) ·
+[Уменьшенная анимация](consolidated-nav/transmission-reduced-early.png)
+
 ## Практические опыты на стенде
 
 Сравнение с состоянием стенда на коммите `90ee525`. В старой версии были графики и таблицы. Теперь каждый из пяти сценариев можно пройти пошагово. Графики доступны в раскрываемом разделе под установкой. Снимки результатов сделаны в Chromium с воспроизводимой случайной выборкой.
@@ -12,7 +40,7 @@
 | Коррекция ошибок · `/network.html#correction` | Синдром, исправление и сравнение 512 испытаний | [До](network-labs/correction-desktop-before.png) · [После](network-labs/correction-desktop.png) | [До](network-labs/correction-mobile-before.png) · [После](network-labs/correction-mobile.png) |
 | Remote CNOT · `/network.html#gate` | Доставка двух битов и сравнение с классической командой | [До](network-labs/gate-desktop-before.png) · [После](network-labs/gate-desktop.png) | [До](network-labs/gate-mobile-before.png) · [После](network-labs/gate-mobile.png) |
 
-## Актуальные маршруты лаборатории
+## Маршруты лаборатории до общего каталога
 
 Главная и четыре основных эксперимента используют общую навигацию.
 Стенд квантовой сети открывается с главной и из раздела повторителей.

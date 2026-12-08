@@ -9,7 +9,7 @@ export const SCENE_VIEWS = [
   {id: 'reference', label: 'Модуль C', position: [-5, 8, 7], target: [-3.4, .3, -2.8], width: 8, swapping: true}
 ];
 
-export function createStateTransferScene(host, {onToggle = () => {}} = {}) {
+export function createStateTransferScene(host, {onToggle = () => {}, homePresentation = false} = {}) {
   const events = new AbortController();
   const scene = new T.Scene();
   scene.background = new T.Color(scenePalette.background);
@@ -63,9 +63,12 @@ export function createStateTransferScene(host, {onToggle = () => {}} = {}) {
       ring.position.y = y;
       group.add(ring);
     }
-    const lamp = new T.Mesh(new T.BoxGeometry(radius, .035, .06), new T.MeshBasicMaterial({color: scenePalette.lamp}));
-    lamp.position.set(0, .36, radius * .75);
-    group.add(lamp);
+    let lamp;
+    if (!homePresentation) {
+      lamp = new T.Mesh(new T.BoxGeometry(radius, .035, .06), new T.MeshBasicMaterial({color: scenePalette.lamp}));
+      lamp.position.set(0, .36, radius * .75);
+      group.add(lamp);
+    }
     const dots = [];
     for (let i = 0; i < qubits; i++) {
       const qubit = new T.Mesh(new T.IcosahedronGeometry(.14, 1), new T.MeshStandardMaterial({color: scenePalette.qubit, emissive: scenePalette.qubitEmissive, roughness: .4}));
@@ -106,13 +109,27 @@ export function createStateTransferScene(host, {onToggle = () => {}} = {}) {
     scene.add(line);
     return {line, curve};
   }
-  const classical = path([[-2.2, .02, .5], [0, .02, .5], [2.2, .02, .5]], true);
+  const channelHeight = homePresentation ? .22 : .02;
+  const classical = path([[-2.2, channelHeight, .5], [0, channelHeight, .5], [2.2, channelHeight, .5]], true);
   const pairAB = path([[-3.2, .55, .1], [0, .75, -2.5], [3.2, .55, .1]]);
   const pairCA = path([[-3.5, .6, -2.9], [-4.5, .8, -1.2], [-3.2, .6, .1]]);
   const pairCB = path([[-3.5, .6, -2.9], [.1, 1.3, -3.2], [3.2, .6, .1]]);
-  const packet = new T.Mesh(new T.BoxGeometry(.13, .13, .13), new T.MeshBasicMaterial({color: scenePalette.signal}));
-  packet.visible = false;
-  scene.add(packet);
+  const channelDistances = classical.line.geometry.getAttribute('lineDistance');
+  const channelLength = channelDistances.getX(channelDistances.count - 1);
+  const channelColors = homePresentation
+    ? new T.BufferAttribute(new Float32Array(channelDistances.count * 3), 3).setUsage(T.DynamicDrawUsage)
+    : null;
+  const channelBase = new T.Color(), channelSignal = new T.Color(scenePalette.signal), dash = new T.Color();
+  let packet;
+  if (channelColors) {
+    classical.line.geometry.setAttribute('color', channelColors);
+    classical.line.material.vertexColors = true;
+    classical.line.material.color.setHex(0xffffff);
+  } else {
+    packet = new T.Mesh(new T.BoxGeometry(.13, .13, .13), new T.MeshBasicMaterial({color: scenePalette.signal}));
+    packet.visible = false;
+    scene.add(packet);
+  }
   const legend = document.createElement('div');
   legend.className = 'qst-scene-legend';
   legend.innerHTML = '<span><i></i>Корреляции</span><span><i class="dashed"></i>Классическая связь</span>';
@@ -174,11 +191,22 @@ export function createStateTransferScene(host, {onToggle = () => {}} = {}) {
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     const packetAge = (time - packetStart) / 1100;
-    packet.visible = Boolean(snapshot?.trial?.messageReceived && !motion.matches && packetAge >= 0 && packetAge < 1);
-    if (packet.visible) packet.position.copy(classical.curve.getPoint(packetAge));
+    const transmitting = !paused && !motion.matches && packetAge >= 0 && packetAge < 1;
+    if (channelColors) {
+      for (let index = 0; index < channelColors.count; index++) {
+        const distance = channelDistances.getX(index) / channelLength;
+        const intensity = transmitting ? Math.max(0, 1 - Math.abs(distance - packetAge) / .23) : 0;
+        dash.copy(channelBase).lerp(channelSignal, intensity);
+        channelColors.setXYZ(index, dash.r, dash.g, dash.b);
+      }
+      channelColors.needsUpdate = true;
+    } else {
+      packet.visible = transmitting;
+      if (transmitting) packet.position.copy(classical.curve.getPoint(packetAge));
+    }
     positionLabels();
     renderer.render(scene, camera);
-    if (!paused && !motion.matches && (progress < 1 || packet.visible)) frame = requestAnimationFrame(paint);
+    if (!paused && !motion.matches && (progress < 1 || transmitting)) frame = requestAnimationFrame(paint);
   }
 
   function requestPaint() {
@@ -194,7 +222,10 @@ export function createStateTransferScene(host, {onToggle = () => {}} = {}) {
     requestPaint();
   });
   observer.observe(host);
-  motion.addEventListener('change', requestPaint, {signal: events.signal});
+  motion.addEventListener('change', () => {
+    if (motion.matches) packetStart = -Infinity;
+    requestPaint();
+  }, {signal: events.signal});
   renderer.domElement.addEventListener('pointerup', event => {
     if (disposed || !snapshot) return;
     const rect = renderer.domElement.getBoundingClientRect();
@@ -217,7 +248,9 @@ export function createStateTransferScene(host, {onToggle = () => {}} = {}) {
     },
     update(next) {
       if (disposed) return;
-      if (next.trial?.messageReceived && !snapshot?.trial?.messageReceived) packetStart = performance.now();
+      const delivered = next.trial?.messageReceived;
+      if (!delivered || homePresentation && next.trial.phase !== 'transmitted') packetStart = -Infinity;
+      else if (!snapshot?.trial?.messageReceived && !motion.matches && !paused) packetStart = performance.now();
       snapshot = next;
       const quantum = next.mode !== 'classical', swapping = next.mode === 'swapping';
       const trial = next.trial, measured = trial && trial.phase !== 'prepared', result = trial?.result;
@@ -226,7 +259,8 @@ export function createStateTransferScene(host, {onToggle = () => {}} = {}) {
       modules.alice.dots[1].visible = quantum;
       modules.alice.label.node.textContent = `Алиса · A${quantum ? '₁ A₂' : ''}`;
       modules.bell.label.node.textContent = quantum ? 'Измерение Белла' : `Измерение ${next.config.basis}`;
-      const active = !trial || trial.phase === 'prepared' ? 'alice'
+      const active = !trial ? 'alice'
+        : trial.phase === 'prepared' ? (homePresentation ? 'source' : 'alice')
         : trial.phase === 'measured' ? 'bell' : 'bob';
       for (const label of labels) {
         label.active = label.key === active;
@@ -237,23 +271,33 @@ export function createStateTransferScene(host, {onToggle = () => {}} = {}) {
       for (const [key, equipment] of [['source', 'source'], ['bell', 'bellMeasurement'], ['x', 'correctionX'], ['z', 'correctionZ']]) {
         const enabled = !quantum && key === 'bell' || next.config.equipment[equipment];
         modules[key].aperture.material.emissiveIntensity = enabled ? .7 : .05;
-        modules[key].lamp.material.color.setHex(enabled ? scenePalette.lamp : scenePalette.lampDisabled);
+        modules[key].lamp?.material.color.setHex(enabled ? scenePalette.lamp : scenePalette.lampDisabled);
         modules[key].material.color.setHex(enabled ? scenePalette.body : scenePalette.bodyDisabled);
       }
       modules.alice.aperture.material.emissiveIntensity = measured ? .15 : .8;
       modules.bob.aperture.material.emissiveIntensity = active === 'bob' ? .9 : .1;
-      modules.alice.lamp.material.color.setHex(measured ? scenePalette.signal : scenePalette.idle);
-      modules.bob.lamp.material.color.setHex(trial?.success === false ? scenePalette.interruption : result ? scenePalette.signal : scenePalette.idle);
+      modules.alice.lamp?.material.color.setHex(measured ? scenePalette.signal : scenePalette.idle);
+      modules.bob.lamp?.material.color.setHex(trial?.success === false ? scenePalette.interruption : result ? scenePalette.signal : scenePalette.idle);
+      if (homePresentation && active === 'source') modules.source.aperture.material.emissiveIntensity = 1;
       if (active === 'bell') modules.bell.aperture.material.emissiveIntensity = 1;
-      for (const [key, bit] of [['x', 1], ['z', 2]]) if (result?.correction & bit) modules[key].lamp.material.color.setHex(scenePalette.signal);
-      classical.line.material.color.setHex(next.config.equipment.classicalChannel ? scenePalette.classical : scenePalette.classicalDisabled);
-      pairAB.line.visible = quantum && !measured && next.config.equipment.source && (swapping ? next.config.qualityAB : next.config.quality) > 0;
+      for (const [key, bit] of [['x', 1], ['z', 2]]) {
+        if (result?.correction & bit) {
+          modules[key].lamp?.material.color.setHex(scenePalette.signal);
+          if (homePresentation) modules[key].aperture.material.emissiveIntensity = 1.15;
+        }
+      }
+      const channelColor = next.config.equipment.classicalChannel ? scenePalette.classical : scenePalette.classicalDisabled;
+      if (channelColors) channelBase.setHex(channelColor).multiplyScalar(.65);
+      else classical.line.material.color.setHex(channelColor);
+      pairAB.line.visible = quantum && !measured && (!homePresentation || Boolean(trial))
+        && next.config.equipment.source && (swapping ? next.config.qualityAB : next.config.quality) > 0;
       pairCA.line.visible = swapping && !measured && next.config.equipment.source && next.config.qualityCA > 0;
       pairCB.line.visible = swapping && Boolean(result?.success && result.fidelity > .5);
       requestPaint();
     },
     pause() {
       paused = true;
+      packetStart = -Infinity;
       cancelAnimationFrame(frame);
       frame = null;
     },

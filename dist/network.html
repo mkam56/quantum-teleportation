@@ -15,8 +15,10 @@
     <a class="qst-skip" href="#parameter">К параметру сценария</a>
     <div id="lab-header"></div>
     <main>
-      <div class="qst-heading"><h1>Стенд квантовой сети</h1><p>Выберите опыт и пройдите протокол. Графики модели доступны под установкой.</p></div>
-      <nav id="experiments" aria-label="Сценарии сети"></nav>
+      <div class="qst-scenario-head">
+        <div class="qst-heading"><h1>Стенд квантовой сети</h1><p>Пройдите выбранный опыт. Графики расчётной модели доступны под установкой.</p></div>
+        <label class="qst-scenario">Опыт на стенде<select id="experiments"></select></label>
+      </div>
       <div id="network-practice"></div>
       <details id="model-disclosure" class="qst-disclosure" open>
         <summary><span>Графики и расчётная модель</span><span aria-hidden="true">+</span></summary>
@@ -37,12 +39,11 @@
         </div>
       </details>
       <div class="qst-explore">
-        <details class="qst-disclosure"><summary><span>Допущения, формулы и источники</span><span aria-hidden="true">+</span></summary>
+        <details id="lab-materials" class="qst-disclosure"><summary><span>Допущения, формулы и источники</span><span aria-hidden="true">+</span></summary>
           <div class="qst-panel-body qst-education"><p id="assumptions"></p><p id="formula"></p><div id="sources"></div></div>
         </details>
       </div>
     </main>
-    <footer class="qst-footer"><a href="quantum-repeaters.html">К квантовым повторителям</a></footer>
   </div>
   <script type="module" src="network-ui.js"></script>
 </body>

@@ -37,7 +37,8 @@ try {
   await page.goto(`${base}/quantum-state-transfer.html?stage=3`); await page.waitForSelector('[data-scene] canvas');
   await page.evaluate(() => { window.testPersistedRestores = 0; addEventListener('pageshow', event => { if (event.persisted) window.testPersistedRestores++; }); });
   for (let i = 0; i < 3; i++) {
-    await page.locator('a[href="quantum-repeaters.html"]').click(); await page.waitForSelector('[data-level-select]');
+    await page.locator('.lab-experiment-menu > summary').click();
+    await page.locator('.lab-experiment-panel a[href="quantum-repeaters.html"]').click(); await page.waitForSelector('[data-level-select]');
     await page.goBack({waitUntil: 'commit'}); await page.waitForSelector('[data-scene] canvas');
   }
   console.log('History cache restores observed:', await page.evaluate(() => window.testPersistedRestores ?? 0));
@@ -46,7 +47,7 @@ try {
     assert.equal(await page.locator('#state-transfer').textContent(), '');
     await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true})));
     await page.waitForSelector('[data-scene] canvas');
-    assert.equal(await page.locator('nav[aria-label="Эксперименты"]').count(), 1);
+    assert.equal(await page.getByRole('navigation', {name: 'Навигация лаборатории'}).count(), 1);
   }
   await page.locator('[data-action=next]').click();
   assert.match(await page.locator('[data-attempt-progress]').textContent(), /шаг 2 из 5/);
