@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
-import {experimentPages} from '../dist/experiment-shell.js';
+import {experimentPages, networkExperiments} from '../dist/experiment-shell.js';
 
 const require = createRequire(resolve(process.env.QUANTUM_BROWSER_TOOLS ?? '.', 'package.json'));
 const {chromium} = require('playwright');
@@ -32,10 +32,13 @@ async function audit() {
   const {violations} = await new AxeBuilder({page}).analyze();
   assert.deepEqual(violations.map(item => ({id: item.id, targets: item.nodes.map(node => node.target)})), [], page.url());
 }
-async function verifyMenu(current) {
-  const navigation = page.getByRole('navigation', {name: 'Эксперименты'});
-  assert.deepEqual(await navigation.locator(':scope > *').allTextContents(), experimentPages.map(([, title]) => title));
-  assert.deepEqual(await navigation.locator('[aria-current=page]').allTextContents(), current ? [current] : []);
+async function verifyMenu(current = './') {
+  const links = page.locator('.lab-experiment-panel a');
+  assert.deepEqual(await links.evaluateAll(items => items.map(link => link.getAttribute('href'))), [
+    ...experimentPages.map(([href]) => href),
+    ...networkExperiments.map(([id]) => `network.html#${id}`),
+  ]);
+  assert.equal(await page.locator('.lab-header [aria-current=page]').getAttribute('href'), current);
 }
 async function widthsAndScreens(name) {
   for (const width of [320, 390, 768, 1024, 1440, 1920]) await assertLayout(width);
@@ -51,8 +54,6 @@ try {
   await page.goto(base + '/');
   await page.locator('#scene canvas').waitFor();
   await verifyMenu();
-  assert.deepEqual(await page.locator('#directory a').evaluateAll(links => links.map(link => link.getAttribute('href'))),
-    experimentPages.map(([href]) => href));
   await assertLayout(320);
   const stepsFit = await page.locator('#sequence').evaluate(sequence => {
     const list = sequence.getBoundingClientRect();
@@ -66,7 +67,12 @@ try {
   await page.keyboard.press('Enter');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'next-action');
   await page.keyboard.press('Enter');
-  for (let i = 0; i < 4; i++) await page.locator('#next-action').click();
+  assert.match(await page.locator('#scene-status').textContent(), /Источник/);
+  await page.locator('#next-action').click();
+  const bits = await page.locator('#outcome').textContent();
+  await page.locator('#next-action').click();
+  assert.match(await page.locator('#scene-status').textContent(), new RegExp(`Боб получил биты ${bits}`));
+  for (let i = 0; i < 2; i++) await page.locator('#next-action').click();
   assert.match(await page.locator('#outcome').textContent(), /^[01]{2}$/);
   assert.equal(await page.locator('#message').textContent(), 'Доставлено');
   assert.match(await page.locator('#fidelity').textContent(), /100/);
@@ -81,7 +87,7 @@ try {
 
   await page.goto(base + '/quantum-state-transfer.html?stage=4');
   await page.locator('[data-scene] canvas').waitFor();
-  await verifyMenu(experimentPages[0][1]);
+  await verifyMenu(experimentPages[0][0]);
   await widthsAndScreens('transfer');
   await assertLayout(390);
   await page.locator('[data-series-panel] > summary').click();
@@ -112,7 +118,7 @@ try {
 
   await page.goto(base + '/quantum-repeaters.html?level=terrain');
   await page.locator('[data-scene] canvas').waitFor();
-  await verifyMenu(experimentPages[1][1]);
+  await verifyMenu(experimentPages[1][0]);
   await page.locator('[data-action=primary]').click();
   await page.locator('[data-route-panel]').evaluate(node => { node.open = true; });
   await page.locator('[data-action=example]').click();
@@ -121,7 +127,7 @@ try {
   await widthsAndScreens('repeaters');
 
   await page.goto(base + '/cv-teleportation.html');
-  await verifyMenu(experimentPages[2][1]);
+  await verifyMenu(experimentPages[2][0]);
   await page.locator('#sample').click();
   await page.locator('#experiment-action').click();
   await page.locator('#experiment-action').click();
@@ -129,15 +135,17 @@ try {
   await widthsAndScreens('image');
 
   await page.goto(base + '/tomography.html');
-  await verifyMenu(experimentPages[3][1]);
+  await verifyMenu(experimentPages[3][0]);
   await page.locator('#batch').selectOption('32');
   for (let i = 0; i < 4; i++) await page.locator('#experiment-action').click();
   assert.equal(await page.locator('#copies').textContent(), '128');
   await widthsAndScreens('tomography');
 
   await page.locator('.qst-brand').click();
-  await page.getByRole('link', {name: 'Стенд квантовой сети', exact: true}).click();
+  await page.locator('.lab-experiment-menu > summary').click();
+  await page.locator('.lab-experiment-panel a[href="network.html#tomography"]').click();
   assert.equal(new URL(page.url()).pathname, '/network.html');
+  await verifyMenu('network.html#tomography');
   await page.locator('#parameter').press('ArrowRight');
   assert.equal(await page.locator('#parameter').inputValue(), '2');
   await widthsAndScreens('network');
