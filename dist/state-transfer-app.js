@@ -30,7 +30,7 @@ export function mountStateTransfer(host, {syncUrl = false} = {}) {
   const waits = new Map();
   host.innerHTML = `<div class="qst">
     <a class="qst-skip" href="#lab-action-${instanceId}">Перейти к действию эксперимента</a>
-    ${experimentHeader('quantum-state-transfer.html', `transfer-materials-${instanceId}`)}
+    ${experimentHeader('quantum-state-transfer.html')}
     <section class="qst-scenario-head">
       <div class="qst-heading"><h1 data-title></h1><p data-intro></p></div>
       <label class="qst-scenario">Сценарий передачи состояния
@@ -96,7 +96,7 @@ export function mountStateTransfer(host, {syncUrl = false} = {}) {
         <div class="qst-events" data-events role="group" aria-label="Последние события"></div>
         <section class="qst-statistics" data-statistics hidden><h2>Статистика серии</h2><p data-series-summary></p><div data-outcome-counts></div><table data-joint-table hidden><caption>Совместные исходы C и B</caption><thead><tr><th>C / B</th><th>0</th><th>1</th></tr></thead><tbody><tr><th>0</th><td data-joint-count="0">0</td><td data-joint-count="1">0</td></tr><tr><th>1</th><td data-joint-count="2">0</td><td data-joint-count="3">0</td></tr></tbody></table></section>
       </div></details>
-      <details id="transfer-materials-${instanceId}" class="qst-disclosure qst-education"><summary><span>Разобраться в физике<small>Почему это работает и где применяется</small></span><span aria-hidden="true">+</span></summary><div class="qst-panel-body"><h2>Что происходит</h2><p data-why></p><h3>Физический принцип</h3><p data-principle></p><h3>Практический смысл</h3><p data-practical></p><ol data-steps></ol><p data-mode-explanation></p></div></details>
+      <details class="qst-disclosure qst-education"><summary><span>Разобраться в физике<small>Почему это работает и где применяется</small></span><span aria-hidden="true">+</span></summary><div class="qst-panel-body"><h2>Что происходит</h2><p data-why></p><h3>Физический принцип</h3><p data-principle></p><h3>Практический смысл</h3><p data-practical></p><ol data-steps></ol><p data-mode-explanation></p></div></details>
     </div>
     <details class="qst-reference"><summary>Допущения, научная справка и источники</summary><div data-reference></div><h3>Коррекции по результату измерения</h3><ul>${content.corrections.map(c => `<li>${c.bits} → ${c.title}</li>`).join('')}</ul><ul>${content.sources.map(source => `<li><a href="${source.url}" target="_blank" rel="noreferrer">${source.title}</a></li>`).join('')}</ul><p>Время в учебной модели задаётся отдельно от шума. Плавные переходы иллюстрируют дискретные действия установки.</p><p data-diagnostic></p></details>
     <footer class="qst-footer"><span>Учебная модель · три и четыре кубита</span></footer>

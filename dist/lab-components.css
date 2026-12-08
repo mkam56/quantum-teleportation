@@ -39,12 +39,6 @@
   font-weight: 550;
 }
 
-.lab-nav {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
 .qst-header .lab-nav-action {
   display: inline-flex;
   align-items: center;
@@ -77,10 +71,7 @@
   z-index: 5;
   inset-block-start: calc(100% + 6px);
   inset-inline-end: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 20px;
-  inline-size: min(100%, 34rem);
+  inline-size: min(100%, 30rem);
   max-block-size: 68vh;
   max-block-size: 68dvh;
   overflow: auto;
@@ -90,17 +81,31 @@
   border-radius: var(--lab-radius);
   background: var(--lab-panel);
 }
+.lab-experiment-panel > div + div {
+  margin-block-start: 10px;
+  padding-block-start: 10px;
+  border-block-start: 1px solid var(--lab-border);
+}
 .lab-experiment-panel p {
   margin: 2px 8px 6px;
   color: var(--lab-muted);
   font-size: .75rem;
   font-weight: 550;
 }
-.lab-experiment-panel ul { margin: 0; padding: 0; list-style: none; }
-.lab-experiment-panel li + li { margin-block-start: 2px; }
+.lab-experiment-panel ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lab-experiment-panel li { display: flex; min-inline-size: 0; }
 .lab-experiment-panel a {
   display: flex;
+  flex: 1;
   align-items: center;
+  min-inline-size: 0;
   min-block-size: 44px;
   padding: 6px 8px;
   border-radius: 4px;
@@ -217,7 +222,6 @@
 @media (max-width: 600px) {
   .qst-header.lab-header { flex-wrap: wrap; gap: 0 12px; padding-block-start: 4px; }
   .qst-header .lab-nav-action { padding-inline: 8px; }
-  .lab-experiment-panel { grid-template-columns: minmax(0, 1fr); }
-  .lab-experiment-panel > div + div { border-block-start: 1px solid var(--lab-border); padding-block-start: 10px; }
+  .lab-experiment-panel ul { grid-template-columns: minmax(0, 1fr); }
   .qst select { font-size: 1rem; }
 }

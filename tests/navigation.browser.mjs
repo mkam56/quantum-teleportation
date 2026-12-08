@@ -119,9 +119,6 @@ try {
   await page.locator('#practice-next').waitFor();
   assert.equal(await page.locator('#experiments').inputValue(), 'bb84');
   await checkHeader('Криптография BB84');
-  await page.getByRole('button', {name: 'Материалы'}).click();
-  assert.ok(await page.locator('#lab-materials').evaluate(details =>
-    details.open && details.querySelector('summary') === document.activeElement));
   assert.equal(new URL(page.url()).hash, '#bb84');
   await page.goBack();
   await page.waitForFunction(() => document.querySelector('#experiments').value === 'tomography');

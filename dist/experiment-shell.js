@@ -22,7 +22,7 @@ export const networkExperiments = [
   ['gate', 'Телепортация CNOT'],
 ];
 
-export function experimentHeader(current = './', materials = 'lab-materials') {
+export function experimentHeader(current = './') {
   const links = items => items.map(([href, label]) =>
     `<li><a href="${href}"${href === current ? ' aria-current="page"' : ''}>${label}</a></li>`).join('');
   return `<header class="qst-header lab-header">
@@ -35,7 +35,6 @@ export function experimentHeader(current = './', materials = 'lab-materials') {
           <div><p>Стенд квантовой сети</p><ul>${links(networkExperiments.map(([id, label]) => [`network.html#${id}`, label]))}</ul></div>
         </div>
       </details>
-      <button type="button" class="lab-nav-action lab-materials-link" aria-controls="${materials}">Материалы</button>
     </nav>
   </header>`;
 }
@@ -58,12 +57,6 @@ export function wireExperimentHeader(root) {
     menu.open = false;
     toggle.focus();
   });
-  const materials = header.querySelector('.lab-materials-link');
-  materials.addEventListener('click', () => {
-    const section = root.querySelector(`#${materials.getAttribute('aria-controls')}`);
-    section.open = true;
-    section.querySelector('summary').focus();
-  });
   return header;
 }
 
@@ -79,7 +72,7 @@ export function mountExperiment({current, content, guide, bench}) {
         <section class="qst-workbench lab-bench" aria-label="Лабораторная установка">${bench}</section>
       </div>
       <div class="qst-explore">
-        <details id="lab-materials" class="qst-disclosure">
+        <details class="qst-disclosure">
           <summary><span>Разобраться в физике</span><span aria-hidden="true">+</span></summary>
           <div class="qst-panel-body qst-education">${content.physics}</div>
         </details>
