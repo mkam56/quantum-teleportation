@@ -10,6 +10,7 @@
     "test:navigation": "node tests/navigation.browser.mjs",
     "test:usability": "node tests/usability.browser.mjs",
     "test:design": "node tests/design.browser.mjs",
-    "test:network-ui": "node tests/network-lab.browser.mjs"
+    "test:network-ui": "node tests/network-lab.browser.mjs",
+    "test:bb84-ui": "node tests/network-bb84.browser.mjs"
   }
 }

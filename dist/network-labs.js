@@ -1,14 +1,13 @@
+import {mountBB84} from './bb84-app.js';
 import {decimal, percent} from './experiment-shell.js';
 import {chshWin, repetitionError} from './network.js';
 import {
-  photonPacket, interceptPhoton, receivePhoton, chshRound, interference,
+  chshRound, interference,
   sampleFlips, repetitionSyndrome, decodeSyndrome, recoverRepetition, compareRepetition,
   cnotTarget, classicalCnotFidelity, evaluateRemoteCnot
 } from './network-lab-physics.js';
 
 const dash = '—';
-const basisName = basis => ['Z', 'X'][basis];
-const polarization = (basis, bit) => [['↕', '↔'], ['↗', '↘']][basis][bit];
 const optionList = (choices, selected) => choices.map(([key, label]) =>
   `<option value="${key}" ${String(key) === String(selected) ? 'selected' : ''}>${label}</option>`).join('');
 const field = (name, label, choices, selected, locked = false) =>
@@ -67,73 +66,6 @@ function renderLab(host, title, make) {
   render();
 }
 
-function bb84() {
-  let photons, resent, picked, basis, measurement, received;
-  function reset() {
-    photons = photonPacket(24);
-    resent = new Map();
-    picked = 0;
-    basis = 0;
-    measurement = null;
-    received = null;
-  }
-  reset();
-  const remaining = () => photons.map((_, i) => i).filter(i => !resent.has(i));
-  return {
-    change(name, value) {
-      if (name === 'eve-basis') basis = Number(value);
-    },
-    action(name, index) {
-      if (name === 'reset' || received && name === 'next') return reset();
-      if (name === 'pick') {
-        picked = Number(index);
-      } else if (name === 'reveal') {
-        received = photons.map((photon, i) => receivePhoton(photon, resent.get(i)));
-      } else if (measurement) {
-        resent.set(picked, measurement);
-        measurement = null;
-        picked = remaining()[0] ?? 0;
-        if (!remaining().length) received = photons.map((photon, i) => receivePhoton(photon, resent.get(i)));
-      } else {
-        measurement = interceptPhoton(photons[picked], basis);
-      }
-    },
-    view() {
-      const kept = received?.filter(row => row.kept) ?? [];
-      const errors = kept.filter(row => row.error).length;
-      const number = picked + 1;
-      const row = photons[picked];
-      const channel = links(station('Алиса', received ? polarization(row.aliceBasis, row.bit) : '◇', received ? `Базис ${basisName(row.aliceBasis)}` : 'Посылает фотоны') +
-        station('Ева', measurement ? polarization(measurement.basis, measurement.bit) : '◇', measurement ? `Бит ${measurement.bit} в базисе ${basisName(measurement.basis)}` : 'Точка перехвата', !received) +
-        station('Боб', received ? polarization(row.bobBasis, received[picked].received) : '◇', received ? `Базис ${basisName(row.bobBasis)}` : 'Принимает фотоны'));
-      const table = received ? `<table><caption>Сверка базисов и тестовых битов</caption>
-        <thead><tr><th>Фотон</th><th>Алиса</th><th>Боб</th><th>Ева</th><th>Итог</th></tr></thead>
-        <tbody>${received.map((item,i) => `<tr><td>${i+1}</td><td>${basisName(photons[i].aliceBasis)} · ${photons[i].bit}</td>
-          <td>${basisName(photons[i].bobBasis)} · ${item.received}</td><td>${resent.has(i) ? basisName(resent.get(i).basis) : dash}</td>
-          <td>${item.kept ? item.error ? 'Ошибка' : 'Совпало' : 'Отброшен'}</td></tr>`).join('')}</tbody></table>` : '';
-      return {
-        help: received ? 'Алиса и Боб сравнили базисы и открыли тестовые биты. Проверьте долю ошибок и повторите опыт с другой стратегией.'
-          : measurement ? 'Измерение завершено. Отправьте Бобу фотон с поляризацией, которую получила Ева.'
-            : 'Выберите номер фотона в канале и базис, в котором Ева попробует прочитать его бит.',
-        fields: received ? '' : field('eve-basis', 'Базис Евы', [[0,'Z · вертикаль и горизонталь'],[1,'X · диагонали']], basis, Boolean(measurement)),
-        next: received ? 'Новый пакет фотонов' : measurement ? 'Отправить фотон Бобу' : `Перехватить фотон № ${number}`,
-        secondary: button('Сверить базисы', 'reveal', Boolean(received || measurement)) + button('Сбросить попытку', 'reset'),
-        board: channel + `<div class="practice-photons" role="group" aria-label="Фотоны в канале">${photons.map((_, i) => {
-          const sent = resent.has(i);
-          const name = sent ? `Фотон ${i+1}, уже перехвачен` : `Фотон ${i+1}`;
-          return `<button id="practice-photon-${i}" type="button" data-action="pick" data-index="${i}"
-            aria-label="${name}" aria-pressed="${picked === i}" ${sent || measurement || received ? 'disabled' : ''}>${sent ? '✓' : i+1}</button>`;
-        }).join('')}</div><div class="qst-metrics">${metric('Перехвачено', `${resent.size} / ${photons.length}`)}
-          ${metric('Совпали базисы', received ? kept.length : dash)}${metric('Ошибки в совпавших', received ? errors : dash)}
-          ${metric('QBER выборки', kept.length ? percent(errors / kept.length) : dash)}</div>${table}`,
-        result: received ? kept.length ? `Обнаружено ${errors} ошибок среди ${kept.length} тестовых битов. Случайная выборка может не обнаружить каждый перехват.`
-          : 'В этом пакете базисы не совпали. Начните новую попытку.'
-          : measurement ? `Ева измерила фотон № ${number}. Исход ${measurement.bit}, базис ${basisName(measurement.basis)}.`
-            : resent.size ? `Отправлено после перехвата: ${resent.size}. Продолжите или сверяйте базисы.` : 'Фотоны подготовлены. Базисы Алисы и Боба скрыты до сверки.'
-      };
-    }
-  };
-}
 
 function chsh() {
   let strategy = [0,0,0,0], noise = 0, rounds = 0, classicalWins = 0, quantumWins = 0, last;
@@ -393,7 +325,6 @@ function gate() {
 }
 
 const labs = {
-  bb84: ['Перехват фотонов BB84', bb84],
   chsh: ['Игра CHSH', chsh],
   memory: ['Проверка квантовой памяти', memory],
   correction: ['Исправление квантовой ошибки', repetition],
@@ -401,6 +332,10 @@ const labs = {
 };
 
 export function mountNetworkLab(id, host) {
+  host.bb84Cleanup?.();
+  host.bb84Cleanup = null;
+  document.querySelector('.network').classList.toggle('bb84-active', id === 'bb84');
+  if (id === 'bb84') { host.bb84Cleanup = mountBB84(host); return true; }
   const lab = Object.hasOwn(labs, id) ? labs[id] : null;
   if (lab) renderLab(host, ...lab);
   else host.replaceChildren();

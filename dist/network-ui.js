@@ -28,8 +28,15 @@ function open(id) {
   disclosure.open = !practice;
   disclosure.querySelector('summary').hidden = !practice;
   const skip = document.querySelector('.qst-skip');
-  skip.href = practice ? '#practice-next' : '#parameter';
+  skip.href = current.id === 'bb84' ? '#bb-primary' : practice ? '#practice-next' : '#parameter';
   skip.textContent = practice ? 'К основному действию' : 'К параметру сценария';
+  // BB84 uses the URL hash for its scenario; a skip link must not change that route.
+  skip.onclick = current.id === 'bb84' ? event => {
+    event.preventDefault();
+    const target = document.querySelector(skip.getAttribute('href'));
+    target?.focus({preventScroll: true});
+    target?.scrollIntoView({block: 'nearest'});
+  } : null;
   $('experiments').value = current.id;
   for (const link of header.querySelectorAll('.lab-experiment-panel a')) {
     if (link.hash === '#' + current.id) link.setAttribute('aria-current', 'page');

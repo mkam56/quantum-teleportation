@@ -16,15 +16,19 @@ const browser = await chromium.launch({
 });
 const cases = {
   async bb84(page, press, next) {
-    await page.locator('#practice-photon-5').press('Enter');
+    await page.locator('[data-action="measure"]').press('Enter');
+    await page.locator('[data-action="measure"]').press('Enter');
+    assert.match(await page.locator('#practice-result').textContent(), /зарегистрировал бит/);
+    await next();
     await page.locator('#eve-basis').selectOption('1');
-    await next();
-    assert.match(await page.locator('#practice-result').textContent(), /№ 6.*базис X/);
-    await next();
-    assert.ok(await page.locator('#practice-photon-5').isDisabled());
-    await press('reveal');
-    assert.equal(await page.locator('#practice-view tbody tr').count(),24);
-    assert.match(await page.locator('#practice-view .qst-metrics').textContent(), /1 \/ 24/);
+    for (let i=0;i<5;i++) await page.locator('[data-action="measure"]').press('Enter');
+    assert.match(await page.locator('#practice-result').textContent(), /зарегистрировал бит/);
+    await next(); await next(); await next();
+    assert.equal(await page.locator('.bb-record').count(),24);
+    assert.equal(await page.locator('.bb-record.error').count(),1);
+    await page.locator('.bb-record.error').press('Enter');
+    for (let i=0;i<5;i++) await page.locator('[data-action="measure"]').press('Enter');
+    assert.match(await page.locator('#practice-result').textContent(), /Бит отличается/);
   },
   async chsh(page, press, next) {
     await page.locator('#chsh-answer-3').selectOption('1');
