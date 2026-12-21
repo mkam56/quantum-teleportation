@@ -1,6 +1,6 @@
 import * as M from './network.js';
 import {mountNetworkLab} from './network-labs.js';
-import {experimentHeader, wireExperimentHeader, networkExperiments, integer, percent} from './experiment-shell.js';
+import {experimentHeader, wireExperimentHeader, laboratoryPages, networkExperiments, integer, percent} from './experiment-shell.js';
 
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
 $('lab-header').innerHTML = experimentHeader('network.html');
@@ -30,18 +30,20 @@ function open(id) {
   const skip = document.querySelector('.qst-skip');
   skip.href = current.id === 'bb84' ? '#bb-primary' : practice ? '#practice-next' : '#parameter';
   skip.textContent = practice ? 'К основному действию' : 'К параметру сценария';
-  // BB84 uses the URL hash for its scenario; a skip link must not change that route.
-  skip.onclick = current.id === 'bb84' ? event => {
+  skip.onclick = event => {
     event.preventDefault();
     const target = document.querySelector(skip.getAttribute('href'));
     target?.focus({preventScroll: true});
     target?.scrollIntoView({block: 'nearest'});
-  } : null;
+  };
   $('experiments').value = current.id;
   for (const link of header.querySelectorAll('.lab-experiment-panel a')) {
     if (link.hash === '#' + current.id) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
+  const title = laboratoryPages.find(([href]) => href === 'network.html#' + current.id)?.[1] ?? networkTitles[current.id];
+  $('experience-title').textContent = title;
+  document.title = title + ' — Квантовая лаборатория';
   $('title').textContent = networkTitles[current.id];
   for (const field of ['description', 'assumptions', 'formula']) {
     $(field).textContent = current[field];
@@ -69,8 +71,19 @@ if(id==='chsh'){area.innerHTML='<div id="strategy"></div><table><thead><tr><th>x
 if(id==='bb84'){const rows=M.bb84Sample(p),kept=rows.filter(r=>r.kept),errors=kept.filter(r=>r.error);area.innerHTML='<p>Первые 16 передач из тестовой выборки 160. Статус каждой передачи указан в итоговом столбце.</p><table><thead><tr><th>Бит Алисы</th><th>Базис A</th><th>Базис B</th><th>Ева</th><th>Бит Боба</th><th>Итог</th></tr></thead><tbody id="keyRows"></tbody></table>';for(const r of rows.slice(0,16)){const tr=document.createElement('tr');tr.className=r.kept?(r.error?'wrong':''):'discard';for(const value of [r.bit,r.a?'X':'Z',r.b?'X':'Z',r.intercept?'Перехват':'—',r.bob,r.kept?(r.error?'Ошибка':'Совпало'):'Отбросить']){const td=document.createElement('td');td.textContent=value;tr.append(td);}$('keyRows').append(tr);}const q=M.bb84Qber(p);$('metrics').textContent=`Ожидаемая QBER: ${percent(q)}; в раскрытой выборке: ${errors.length}/${kept.length} = ${percent(errors.length/kept.length)}. Асимптотическая секретная доля: ${percent(M.bb84SecretFraction(q))}. ${q>=.11003?'В этой модели ключ не извлекается.':'Положительная оценка требует коррекции ошибок и privacy amplification.'}`;plot([{name:'Светлая линия: ожидаемая QBER',color:'#e0e0e0',fn:x=>M.bb84Qber(x/100)}],{max:.3,threshold:.110028,label:'QBER; асимптотическая граница ≈11% (25% при полном перехвате)'});}
 if(id==='gate'){const branches=M.remoteCNOT([Math.SQRT1_2,0,Math.SQRT1_2,0]);area.innerHTML='<p>Алиса A: |+⟩ · ресурс a—b: Bell-пара · Боб B: |0⟩</p><ol><li>CNOT(A,a), измерение a в Z.</li><li>Алиса отправляет m; Боб применяет Xᵐ к b.</li><li>CNOT(b,B), измерение b в X.</li><li>Боб отправляет n; Алиса применяет Zⁿ к A.</li></ol><table><thead><tr><th>m,n</th><th>Вероятность</th><th>Коррекции</th><th>Идеальный выход A,B</th></tr></thead><tbody id="gateBranches"></tbody></table>';for(const b of branches){const tr=document.createElement('tr');for(const value of [`${b.m},${b.n}`,percent(b.probability),`X^${b.m} на b; Z^${b.n} на A`,'(|00⟩+|11⟩)/√2']){const td=document.createElement('td');td.textContent=value;tr.append(td);}$('gateBranches').append(tr);}$('metrics').textContent=`F выходной Bell-пары: ${percent(M.remoteGateFidelity(p))}. ${p<2/3?'Запутанность выхода удостоверена: F>1/2.':'Свидетель F>1/2 не выполнен.'} Потрачены 1 Bell-пара и 2 классических бита.`;plot([{name:'Светлая линия: F выходной Bell-пары',color:'#e0e0e0',fn:x=>M.remoteGateFidelity(x/100)}],{threshold:.5,label:'Bell fidelity; свидетель запутанности >1/2'});}
 }
-for (const [id, title] of networkExperiments) $('experiments').add(new Option(title, id));
+for (const [label, practical] of [['Эксперименты', true], ['Расчётные модели', false]]) {
+  const group = document.createElement('optgroup');
+  group.label = label;
+  for (const [id, title] of networkExperiments) {
+    const page = laboratoryPages.find(([href]) => href === 'network.html#' + id);
+    if (Boolean(page) === practical) group.append(new Option(page?.[1] ?? title, id));
+  }
+  $('experiments').append(group);
+}
 $('experiments').addEventListener('change', event => open(event.target.value));
 $('parameter').oninput = render;
-window.addEventListener('hashchange', () => open(location.hash.slice(1)));
+window.addEventListener('hashchange', () => {
+  const id = location.hash.slice(1);
+  if (definitions.some(item => item.id === id) && id !== current.id) open(id);
+});
 open(location.hash.slice(1));

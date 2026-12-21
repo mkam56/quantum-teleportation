@@ -22,6 +22,16 @@ export const networkExperiments = [
   ['gate', 'Телепортация CNOT'],
 ];
 
+export const laboratoryPages = [
+  experimentPages[0], experimentPages[2], experimentPages[1],
+  ['network.html#bb84', 'BB84'],
+  ['network.html#chsh', 'CHSH'],
+  experimentPages[3],
+  ['network.html#memory', 'Квантовая память'],
+  ['network.html#correction', 'Коррекция ошибок'],
+  ['network.html#gate', 'Удалённый CNOT'],
+];
+
 export function experimentHeader(current = './') {
   const links = items => items.map(([href, label]) =>
     `<li><a href="${href}"${href === current ? ' aria-current="page"' : ''}>${label}</a></li>`).join('');
@@ -31,8 +41,7 @@ export function experimentHeader(current = './') {
       <details class="lab-experiment-menu">
         <summary class="lab-nav-action">Все эксперименты</summary>
         <div class="lab-experiment-panel">
-          <div><p>Основная лаборатория</p><ul>${links(experimentPages)}</ul></div>
-          <div><p>Стенд квантовой сети</p><ul>${links(networkExperiments.map(([id, label]) => [`network.html#${id}`, label]))}</ul></div>
+          <ul>${links(laboratoryPages)}</ul>
         </div>
       </details>
     </nav>

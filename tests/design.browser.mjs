@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
-import {experimentPages, networkExperiments} from '../dist/experiment-shell.js';
+import {experimentPages, laboratoryPages} from '../dist/experiment-shell.js';
 
 const require = createRequire(resolve(process.env.QUANTUM_BROWSER_TOOLS ?? '.', 'package.json'));
 const {chromium} = require('playwright');
@@ -35,8 +35,7 @@ async function audit() {
 async function verifyMenu(current = './') {
   const links = page.locator('.lab-experiment-panel a');
   assert.deepEqual(await links.evaluateAll(items => items.map(link => link.getAttribute('href'))), [
-    ...experimentPages.map(([href]) => href),
-    ...networkExperiments.map(([id]) => `network.html#${id}`),
+    ...laboratoryPages.map(([href]) => href),
   ]);
   assert.equal(await page.locator('.lab-header [aria-current=page]').getAttribute('href'), current);
 }
@@ -143,11 +142,12 @@ try {
 
   await page.locator('.qst-brand').click();
   await page.locator('.lab-experiment-menu > summary').click();
-  await page.locator('.lab-experiment-panel a[href="network.html#tomography"]').click();
+  await page.locator('.lab-experiment-panel a[href="network.html#memory"]').click();
   assert.equal(new URL(page.url()).pathname, '/network.html');
-  await verifyMenu('network.html#tomography');
+  await verifyMenu('network.html#memory');
+  await page.locator('#model-disclosure > summary').click();
   await page.locator('#parameter').press('ArrowRight');
-  assert.equal(await page.locator('#parameter').inputValue(), '2');
+  assert.equal(await page.locator('#parameter').inputValue(), '401');
   await widthsAndScreens('network');
   assert.deepEqual(errors, []);
   console.log('PASS home protocol, shared navigation, four experiment workflows, network stand, 320–1920 px and axe on all six pages');

@@ -1,4 +1,4 @@
-import {experimentHeader, wireExperimentHeader, percent} from './experiment-shell.js';
+import {experimentHeader, wireExperimentHeader, laboratoryPages, percent} from './experiment-shell.js';
 import {StateTransferExperiment} from './state-transfer-experiment.js';
 import {stateTransferContent} from './state-transfer-content.js';
 import {protocolMetrics} from './state-transfer-physics.js';
@@ -10,6 +10,8 @@ const listen = (node, event, handler) => node.addEventListener(event, handler, {
 
 get('top').innerHTML = experimentHeader();
 wireExperimentHeader(document);
+get('experiment-catalog').innerHTML = laboratoryPages.map(([href, title]) =>
+  `<li><a href="${href}">${title}<span aria-hidden="true">↗</span></a></li>`).join('');
 
 const chapter = stateTransferContent.stages.find(stage => stage.id === 3);
 get('assumption').textContent = stateTransferContent.references.find(item => item.id === 'no-signalling').text;

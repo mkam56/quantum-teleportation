@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
-import {experimentPages, networkExperiments, experimentHeader} from '../dist/experiment-shell.js';
+import {experimentPages, laboratoryPages, experimentHeader} from '../dist/experiment-shell.js';
 
 test('shared navigation registers existing laboratory routes in one stable order', () => {
   assert.deepEqual(experimentPages, [
@@ -15,9 +15,10 @@ test('shared navigation registers existing laboratory routes in one stable order
 });
 
 test('every laboratory receives the same header with exactly one active item', () => {
-  const networkPages = networkExperiments.map(([id, title]) => [`network.html#${id}`, title]);
-  const pages = [...experimentPages, ...networkPages];
-  assert.equal(new Set(networkPages.map(([href]) => href)).size, 7);
+  const pages = laboratoryPages;
+  assert.equal(pages.length, 9);
+  assert.equal(new Set(pages.map(([href]) => href)).size, 9);
+  for (const [href] of pages) assert.ok(existsSync(new URL(`../dist/${href.split('#')[0]}`, import.meta.url)));
   for (const [current, title] of pages) {
     const header = experimentHeader(current);
     assert.equal((header.match(/aria-current="page"/g) ?? []).length, 1);
