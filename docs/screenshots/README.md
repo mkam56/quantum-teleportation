@@ -522,3 +522,17 @@ Deft был недоступен в облачной среде. Прочита�
 
 Команда: `QUANTUM_BROWSER_TOOLS=/tmp/qst-browser npm run test:bb84-ui`.
 `CHROMIUM_PATH` задаёт путь к Chromium, `QUANTUM_BASE_URL` — адрес сервера.
+
+
+## Общий каталог экспериментов
+
+Ветка `fix/lab-navigation` от `mkam56/quantum-teleportation` main (`f93537e`). Девять основных опытов в общей шапке и на главной, заголовок выбранного опыта на сетевой странице. Формулы раскрываются отдельно.
+
+| Страница | Размер окна | До | После |
+| --- | --- | --- | --- |
+| Главная, меню и каталог | 1440 × 1000 | [До](navigation-home-1440-before.png) | [После](navigation-home-1440-after.png) |
+| Главная, меню и каталог | 390 × 1000 | [До](navigation-home-390-before.png) | [После](navigation-home-390-after.png) |
+| Квантовая память, начальное состояние | 1440 × 1000 | [До](navigation-network-1440-before.png) | [После](navigation-network-1440-after.png) |
+| Квантовая память, начальное состояние | 390 × 1000 | [До](navigation-network-390-before.png) | [После](navigation-network-390-after.png) |
+
+Проверены переходы, история браузера, прямые ссылки, фокус, выполнение протоколов, 320–1920 px и axe.

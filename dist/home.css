@@ -109,3 +109,13 @@
 @media (prefers-reduced-motion: reduce) {
   .qst-home *, .qst-home *::before, .qst-home *::after { transition: none !important; }
 }
+
+.home-experiments { margin-block-start: 32px; }
+.qst-home .home-experiments h2 { font-size: 1rem; font-weight: 550; margin-block-end: 12px; }
+.home-experiments ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; list-style: none; padding: 0; margin: 0; }
+.home-experiments li { min-inline-size: 0; border-block-start: 1px solid var(--lab-border); }
+.home-experiments a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-block-size: 52px; padding-block: 10px; color: var(--lab-ink); text-decoration: none; font-size: .875rem; }
+.home-experiments a:hover { color: var(--lab-muted); }
+.home-experiments a span { color: var(--lab-muted); }
+@media (max-width: 800px) { .home-experiments ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; } }
+@media (max-width: 480px) { .home-experiments ul { grid-template-columns: minmax(0, 1fr); } }

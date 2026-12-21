@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
-import {experimentPages, networkExperiments} from '../dist/experiment-shell.js';
+import {laboratoryPages} from '../dist/experiment-shell.js';
 
 const require = createRequire(resolve(process.env.QUANTUM_BROWSER_TOOLS ?? '.', 'package.json'));
 const {chromium} = require('playwright');
@@ -15,7 +15,6 @@ const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 const capture = process.argv.includes('--screenshots');
 const expected = ['Передача состояния', 'Квантовые повторители', 'Телепортация изображения', 'Квантовая томография'];
-const network = networkExperiments.map(([id, title]) => [`network.html#${id}`, title]);
 const menu = page.locator('.lab-experiment-menu > summary');
 const catalog = page.locator('.lab-experiment-panel');
 
@@ -25,11 +24,11 @@ async function navigateTo(href) {
 }
 
 async function checkHeader(current) {
-  assert.deepEqual(await catalog.locator('a').allTextContents(), [...expected, ...network.map(([, title]) => title)]);
+  assert.deepEqual(await catalog.locator('a').allTextContents(), laboratoryPages.map(([, title]) => title));
   assert.equal(await catalog.locator('[aria-current=page]').count(), 1);
   assert.equal(await catalog.locator('[aria-current=page]').textContent(), current);
   assert.equal(await page.locator('.qst-header .qst-brand[href="./"]').count(), 1);
-  for (const [href] of [...experimentPages, ...network]) {
+  for (const [href] of laboratoryPages) {
     assert.equal((await context.request.get(`${base}/${href}`)).status(), 200);
   }
 }
@@ -112,16 +111,16 @@ try {
 
   await navigateTo('quantum-state-transfer.html'); await page.waitForSelector('[data-scenario]');
   await navigateTo('quantum-repeaters.html'); await page.waitForSelector('[data-level-select]');
-  await navigateTo('network.html#tomography');
-  await page.locator('#plot').waitFor();
-  await checkHeader('Томография');
-  await navigateTo('network.html#bb84');
+  await navigateTo('network.html#memory');
   await page.locator('#practice-next').waitFor();
+  await checkHeader('Квантовая память');
+  await navigateTo('network.html#bb84');
+  await page.locator('#bb-primary').waitFor();
   assert.equal(await page.locator('#experiments').inputValue(), 'bb84');
-  await checkHeader('Криптография BB84');
+  await checkHeader('BB84');
   assert.equal(new URL(page.url()).hash, '#bb84');
   await page.goBack();
-  await page.waitForFunction(() => document.querySelector('#experiments').value === 'tomography');
+  await page.waitForFunction(() => document.querySelector('#experiments').value === 'memory');
   await page.setViewportSize({width: 320, height: 844});
   await page.evaluate(() => scrollTo(0, 0));
   await menu.press('Enter');
